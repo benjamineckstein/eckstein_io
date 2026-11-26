@@ -19,6 +19,7 @@
 ## Links
 - Email: benjamin@eckstein.io
 - Work and blog: https://www.codewithagents.de/
+- The same for agents (every essay as Markdown): https://www.codewithagents.de/llms.txt
 - Community: https://www.ki-syndikat.de/
 - GitHub: https://github.com/benjamineckstein
 - GitHub org: https://github.com/codewithagents
