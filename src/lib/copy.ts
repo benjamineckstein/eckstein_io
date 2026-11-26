@@ -1,4 +1,4 @@
-import { CODEWITHAGENTS_URL, CODEWITHAGENTS_EN_URL } from './site'
+import { CODEWITHAGENTS_URL } from './site'
 
 export type Lang = 'de' | 'en'
 export const NAME = 'Benjamin Eckstein'
@@ -42,6 +42,7 @@ export const COPY: Record<Lang, Copy> = {
     replay: 'Watch again',
     skip: 'Skip',
     langNav: 'Language',
-    cwa: CODEWITHAGENTS_EN_URL,
+    // codewithagents.de is German only: the same address in both languages
+    cwa: CODEWITHAGENTS_URL,
   },
 }
