@@ -79,7 +79,10 @@ a {
 
 .legal h1 {
   margin-top: 24px;
-  font-size: clamp(32px, 4.5vw, 44px);
+  /* 32 px at least, but no larger than lets "Datenschutzerklärung", one word, fit the column (the window less
+     its 24 px on either side; the word is 10.3 times its size wide): below 380 px it ran into the margin,
+     and at 320 px out of the window */
+  font-size: clamp(min(32px, (100vw - 48px) * 0.096), 4.5vw, 44px);
   font-weight: 300;
   line-height: 1.15;
   letter-spacing: -0.02em;
