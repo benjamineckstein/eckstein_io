@@ -455,9 +455,12 @@ await check('html', async (lines) => {
   // "max-width: 640px"; the build, left to its default, wrote "width<=640px", which Safari reads from 16.4 on:
   // an iPhone on iOS 15 got the wide layout and the film's desktop sizes. astro.config.mjs names the browsers.
   const unread = (query) => {
-    for (const one of query.split(',').map((part) => part.trim())) {
-      if (/\(\s*[\w-]+\s*[<>]=?|[<>]=?\s*[\w-]+\s*\)/.test(one)) return 'a range is read by Safari from 16.4 on'
-      if (/(^|[\s(])not[\s(]/.test(one.replace(/^not\s+(all|screen|print)\s+and\s+/, ''))) return 'a "not" inside the condition is read by Safari from 16.4 on'
+    for (const one of query.split(',').map((part) => part.trim().toLowerCase())) {
+      if (/\(\s*[\w-]+\s*(?:[<>]=?|=)|(?:[<>]=?|=)\s*[\w-]+\s*\)/.test(one)) return 'a range is read by Safari from 16.4 on'
+      // (a media type in front may be negated, alone or with conditions after it: "not print", "not all and (…)")
+      const rest = one.replace(/^(?:not|only)\s+[a-z-]+(?:\s+and\s+|$)/, '')
+      if (/(^|[\s(])not[\s(]/.test(rest)) return 'a "not" inside the condition is read by Safari from 16.4 on'
+      if (/\)\s*or\s*\(|\(\s*\(/.test(rest)) return 'an "or", or a condition in brackets of its own, is read by Safari from 16.4 on'
     }
     return null
   }
@@ -465,7 +468,7 @@ await check('html', async (lines) => {
   for (const file of built) {
     const said = new Set()
     for (const [, css] of readFileSync(file, 'utf8').matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) {
-      for (const [, query] of css.matchAll(/@media\s*([^{;]+)\{/g)) {
+      for (const [, query] of css.matchAll(/@media\s*([^{;]+)\{/gi)) {
         queries++
         const why = unread(query.trim())
         if (why && !said.has(query)) said.add(query) && lines.push(`${file.slice(dist.length + 1)}: @media ${query.trim()}: ${why}`)

@@ -51,7 +51,7 @@ favicon.
 - Target: under 105 kB total transfer (what actually goes over the wire; GitHub Pages serves
   text assets compressed, woff2 already is).
 - Hard CI gate: 180 kB raw, enforced by `scripts/bundle-gate.mjs` on every deploy.
-- Measured: about 161.3 kB raw and 94.2 kB transfer per page. The HTML is 111.5 kB raw,
+- Measured: about 161.2 kB raw and 94.2 kB transfer per page. The HTML is 111.4 kB raw,
   44.4 kB gzipped; the two fonts are 49.6 kB.
 
 Run `pnpm build && pnpm bundle-gate` to see the current numbers.

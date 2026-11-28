@@ -21,6 +21,9 @@ importers:
       html-validate:
         specifier: 11.23.0
         version: 11.23.0
+      lightningcss:
+        specifier: 1.33.0
+        version: 1.33.0
       playwright:
         specifier: 1.63.0
         version: 1.63.0

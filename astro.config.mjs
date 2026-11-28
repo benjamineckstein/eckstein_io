@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
+import { Features } from 'lightningcss'
 
 export default defineConfig({
   site: 'https://www.eckstein.io',
@@ -16,6 +17,9 @@ export default defineConfig({
       // 16.4 on: an iPhone that stops at iOS 15 got the wide layout and the film's desktop sizes.
       cssTarget: ['safari15', 'ios15', 'chrome109', 'firefox115'],
     },
+    // (one rewrite it is to leave: a stand-in for light-dark(), which the card does not use. It still wrote the
+    // stand-in's two variables beside every color-scheme, four declarations a page that nothing reads)
+    css: { lightningcss: { exclude: Features.LightDark } },
   },
   integrations: [
     sitemap({

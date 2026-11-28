@@ -70,7 +70,7 @@ for(let i=0;i<ts.length;i+=2)J(1e9,()=>rehearse(ts.slice(i,i+2)),1)}
 function rehearse(ts){if(!REH)return;const keep=X2;X2=REHX;try{for(const t of ts)render(t)}finally{X2=keep}X2.globalAlpha=1/255;X2.drawImage(REH,0,0,2,2);X2.globalAlpha=1}
 function runJobs(ms,film,hold){const t0=now();while(JOBS.length&&now()-t0<ms){const j=JOBS[0];if(j.reh&&film){JOBS.shift();continue}if(j.reh&&!hold)break;JOBS.shift();const a=now();j.fn();if(PERF)PF.jobs.push(+(now()-a).toFixed(2))}if(!JOBS.length)prepared=true}
 /* layout: measure the end frame, size the canvases, plan every act; nothing large is allocated after this */
-let SIG='',prepared=false;const sigNow=()=>[R.clientWidth,innerHeight,devicePixelRatio,lang,fontsLoaded]+'';function layout(keep){const sig=sigNow();if(keep&&ready&&prepared&&sig===SIG)return;SIG=sig;prepared=false;vw=R.clientWidth;vh=innerHeight;dpr=Math.min(2,devicePixelRatio||1);A=cl(vw/vh,.4,2.4);narrow=vw<640;
+let SIG='',prepared=false;const sigNow=()=>[R.clientWidth,innerHeight,devicePixelRatio,lang,fontsLoaded]+'';function layout(keep){const sig=sigNow();if(keep&&ready&&prepared&&sig===SIG)return;SIG=sig;prepared=false;vw=R.clientWidth;vh=innerHeight;dpr=Math.min(2,devicePixelRatio||1);A=cl(vw/vh,.4,2.4);narrow=vw<=640;
 fitEnd();if(mode!=='end'){scrollTo(0,0);measurePill()}measureG();measureT();measureE();cw2=CV.width=Math.round(vw*dpr);ch2=CV.height=Math.round(vh*dpr);X2.imageSmoothingQuality='high';
 frames();layoutNight();planCut();buildWell();if(!REH||REH.width!==cw2||REH.height!==ch2){REH=cvs(cw2,ch2);REHX=REH.getContext('2d');REHX.imageSmoothingQuality='high'}BIG=null;ARTB=null;ready=true;queueJobs()}
 function refit(){layout();if(SIG!==sigNow())layout()}

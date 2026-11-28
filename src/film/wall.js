@@ -1,7 +1,7 @@
 /* ---------- I: everybody gets the same page. Ib: everybody iterates a little and most stop. II: ours keeps going ---------- */
 const N=10,GP=.08,HI=4,HJ=4,OI=HJ*N+HI,DG=.06,XF=.55;
 const CV=$('cv');let X2=CV.getContext('2d');
-let vw=innerWidth,vh=innerHeight,dpr=1,A=1,narrow=vw<640,cw2=0,ch2=0,APP,AFD,VARI,F0,FR,FULL,OC,FRONT,VPF,MIP=[],TS=[],TBM=new Map(),TW0=100,OWNR=[],OSP=[],OVR=null;
+let vw=innerWidth,vh=innerHeight,dpr=1,A=1,narrow=vw<=640,cw2=0,ch2=0,APP,AFD,VARI,F0,FR,FULL,OC,FRONT,VPF,MIP=[],TS=[],TBM=new Map(),TW0=100,OWNR=[],OSP=[],OVR=null;
 /* the hundred get the same page, each in their own colour: VAR is ours, then the template once per colour; POOL holds the small changes they make in it while iterating */
 const HUES=[30,60,92,150,184,214],PW=3,VAR=[Object.assign({},VS[1]),...HUES.map(hue=>Object.assign({},VS[1],{anon:1,hue}))],POOL=[];
 {const q=mul(77);for(let i=0;i<HUES.length*PW;i++)POOL.push(Object.assign({},VS[1],{h:Math.round((q()*2-1)*12),bx:.4+q()*.2,by:.38+q()*.12,bw:.48+q()*.18,full:q()<.6,seed:11+i*13,anon:1,hue:HUES[Math.floor(i/PW)]}))}
