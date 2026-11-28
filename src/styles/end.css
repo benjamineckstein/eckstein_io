@@ -220,11 +220,18 @@
   color: inherit;
   background: none;
   border: 0;
-  /* a finger's size, 44 px high, in the place of a line 21 px high: the margin takes back what the padding adds */
-  padding: 16px 6px;
-  margin: -12px -6px;
+  padding: 4px 0;
   cursor: pointer;
   text-decoration: none;
+  position: relative;
+}
+
+/* A finger's size, 45 px high, around a line 21 px high. Not as padding on the link: the film draws the footer
+   from the links' own boxes, and with their boxes 6 px wider it set "Impressum" 6 px left of where it stands. */
+.ft a::after {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
 }
 
 .ft nav a {
@@ -292,6 +299,11 @@
        takes a second line and does not run under the button */
     flex-wrap: wrap;
     row-gap: 2px;
+  }
+
+  /* (not while the film shows its deploy: "deploy" and its bar are wider than "live", and broke into three rows) */
+  html.dp .st {
+    flex-wrap: nowrap;
   }
 
   .rp {

@@ -298,6 +298,12 @@ br.m {
   cursor: pointer;
 }
 
+/* with the keyboard's focus on it the button is shown, whatever the film's moment: it is transparent for the
+   first second and a half and again while the end screen comes, and Tab found it there, invisible */
+#skip:focus-visible {
+  opacity: 1 !important;
+}
+
 /* the button is 30 px high: a finger gets 50 */
 #skip::after {
   content: '';

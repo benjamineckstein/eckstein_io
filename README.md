@@ -7,7 +7,8 @@ Impressum and Datenschutz. Built with Astro, static output, deployed to GitHub P
 The film plays on every visit. Any tap, click, scroll or key press skips to the end screen (the
 Tab key does not: it reaches the "Skip" button, which comes two seconds in by the clock on the
 wall), and a button there plays it again. Reduced motion, `?end=1` and coming back with the
-browser's Back button go straight to the end screen (the DE / EN switch and the legal pages'
+browser's Back button (a page loaded again, or one the browser kept and shows again mid-film)
+go straight to the end screen (the DE / EN switch and the legal pages'
 back links use `?end=1`, so they never replay the film; a visitor who came to a legal page from
 the English page goes back to the English one).
 Without JavaScript the end screen is all there is. It is rendered from `src/lib/copy.ts`; the
@@ -33,8 +34,8 @@ favicon.
 - Target: under 105 kB total transfer (what actually goes over the wire; GitHub Pages serves
   text assets compressed, woff2 already is).
 - Hard CI gate: 180 kB raw, enforced by `scripts/bundle-gate.mjs` on every deploy.
-- Measured: about 158.5 kB raw and 93.3 kB transfer per page. The HTML is 108.7 kB raw,
-  43.5 kB gzipped; the two fonts are 49.6 kB.
+- Measured: about 160.8 kB raw and 94.1 kB transfer per page. The HTML is 111.0 kB raw,
+  44.2 kB gzipped; the two fonts are 49.6 kB.
 
 Run `pnpm build && pnpm bundle-gate` to see the current numbers.
 

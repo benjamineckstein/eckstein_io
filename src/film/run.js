@@ -115,6 +115,8 @@ addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(toolbarSli
 /* (only from the end screen: while the film still fades into it, a key meant for "Skip" started the film again) */
 E.rp.addEventListener('click',()=>{if(mode==='end')guarded(startTrailer)});
 E.skip.addEventListener('click',()=>guarded(startSkip));
+/* a page the browser kept whole and shows again on Back runs no script: the film would go on where it was left */
+addEventListener('pageshow',e=>{if(e.persisted&&mode==='trailer')guarded(startSkip)});
 /* ---------- boot ---------- */
 {const spelled=[...PAGE[lang].sub.matchAll(/\[\[(.+?)\]\]/g)].map(m=>m[1]).reduce((a,w)=>a+(a&&!/^[.,!?]$/.test(w)?' ':'')+w,''),line=LINE.join(' ');if(spelled!==line)console.error(`Merge (${lang}): the survivors spell "${spelled}", the line is "${line}"`)}
 E.rp.hidden=false;plan();initLang();lastW=innerWidth;lastH=innerHeight;

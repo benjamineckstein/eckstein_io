@@ -11,7 +11,7 @@ FILES="dist/index.html dist/en/index.html dist/impressum/index.html dist/datensc
 # yields nothing; the -z check below reports that case explicitly.
 URLS=$(grep -hoE 'href="https://[^"]+"' $FILES \
   | sed -E 's/^href="//; s/"$//' \
-  | grep -v '^https://eckstein\.io' \
+  | grep -vE '^https://(www\.)?eckstein\.io' \
   | sort -u || true)
 
 if [ -z "$URLS" ]; then

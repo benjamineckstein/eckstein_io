@@ -34,7 +34,8 @@ const commitUrl = commitHash === 'dev' ? REPO_URL : `${REPO_URL}/commit/${commit
 </footer>
 
 {/* The legal pages are German only. Whoever came to them from the English page goes back to it: read from where
-    the visitor came, and handed on between the legal pages as "#en" (nothing is stored, no address changes). */}
+    the visitor came, and handed on between the legal pages as "#en" at the end of their address (nothing is
+    stored). */}
 <script is:inline>
   try {
     const from = document.referrer ? new URL(document.referrer) : null

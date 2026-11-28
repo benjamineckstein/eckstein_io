@@ -27,7 +27,8 @@ take:'Most take<br class=m> what they get.',cA:'One plan.',cB:'Not everything<br
 ch:{1:'As generated.',5:'Left-aligned, a real typeface.',6:'One colour. Rules, not cards.',7:'Big type. One goal.',8:'No filler. The rest: overnight.'}}};
 const Q=new URLSearchParams(location.search);
 const seekT=DEV&&Q.has('t')?Math.max(0,parseFloat(Q.get('t'))||0):null;
-/* whoever comes back with the browser's Back button has seen the film: the end screen at once, as with ?end=1 */
+/* whoever comes back with the browser's Back button has seen the film: the end screen at once, as with ?end=1
+   (a page loaded again; one the browser kept whole is answered in run.js, on pageshow) */
 const RETURNED=(()=>{try{return performance.getEntriesByType('navigation')[0]?.type==='back_forward'}catch(e){return false}})();
 const endQ=Q.get('end')==='1'||RETURNED,PERF=DEV&&Q.get('perf')==='1';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
