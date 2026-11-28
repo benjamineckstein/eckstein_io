@@ -53,7 +53,10 @@ e.ln=E.li.map(li=>{const a=li.querySelector('a'),h=li.querySelector('.h'),ra=rc(
 e.lnTop=Math.min(...e.ln.map(l=>l.top));const row=Math.abs(e.ln[1].top-e.ln[0].top)<4;e.xl=null;
 if(row){const l=e.ln[2],gap=e.ln[1].x-e.ln[0].r,x=l.r+gap,w=Math.max(mw(PAGE[lang].xl,400,l.s,SANS,l.ls),mw(PAGE[lang].xh,400,l.hs,MONO,l.hl));if(x+w<=pr)e.xl={x,b:l.b,s:l.s,ls:l.ls,uy:l.uy,hb:l.hb,hs:l.hs,hl:l.hl}}
 e.ft=[];E.ft.querySelectorAll('a,button,.sep').forEach(el=>{const f=fo(el);e.ft.push({s:el.textContent,x:rc(el).left,b:bl(el),sz:f.sz,c:el.classList.contains('sep')?'sep':el.getAttribute('aria-current')==='page'?'fg':'dim'})});
-{const fl=E.ft.firstElementChild,as=fl.querySelectorAll('a'),sep=fl.querySelector('.sep'),ra=rc(as[0]),rs=rc(sep),rd=rc(as[1]);e.ftx={sx:rd.right+(rs.left-ra.right),x:rd.right+(rs.left-ra.right)+rs.width+(rd.left-rs.right),b:bl(as[1]),sz:fo(as[1]).sz}}
+{const fl=E.ft.firstElementChild,as=fl.querySelectorAll('a'),sep=fl.querySelector('.sep'),ra=rc(as[0]),rs=rc(sep),rd=rc(as[1]);e.ftx={sx:rd.right+(rs.left-ra.right),x:rd.right+(rs.left-ra.right)+rs.width+(rd.left-rs.right),b:bl(as[1]),sz:fo(as[1]).sz};
+/* how far the film's own third footer link may reach: up to the language switch where that stands on the same line
+   (on a 320 px phone "Cookies" ran into "DE"), else to the footer's edge */
+const nx=fl.nextElementSibling,nr=nx?rc(nx):null,lr=rc(fl);e.ftx.max=nr&&nr.top<lr.bottom&&nr.left>lr.right?nr.left:rc(E.ft).right}
 /* the extras' places: features in the free area under the name, the art to their right, the generic hero between the status line and the links */
 const fz0=e.who.bot+(narrow?16:30),fz1=st.top-(narrow?14:30),ts=narrow?15:17,ds=14,s=PAGE[lang];
 let fw=0;s.cards.forEach(c=>{fw=Math.max(fw,(narrow?24:30)+mw(c[0],400,ts,SANS),narrow?0:30+mw(c[1],400,ds,SANS))});

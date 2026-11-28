@@ -270,6 +270,9 @@ await check('phone', async (lines) => {
         let widest = -Infinity
         let line = ''
         let deploy = null
+        // (what the film paints, in the seconds before its deploy, into the strip just left of the language
+        // switch: its last page has a footer link of its own, "Cookies", which ran into "DE" on a 320 px phone)
+        const strip = []
         // by the clock, not by a number of looks: the film is 46 s long and may hold up to 7 s before it starts
         for (const end = Date.now() + 65_000; Date.now() < end && !deploy; ) {
           await wait(100)
@@ -283,11 +286,29 @@ await check('phone', async (lines) => {
             const status = document.getElementById('st')
             const deploying = document.documentElement.classList.contains('dp') && Number(getComputedStyle(status).opacity) > 0.9
             const parts = [...status.children].filter((part) => part.getClientRects().length)
-            return { lines, deploy: deploying ? new Set(parts.map((part) => Math.round(part.getBoundingClientRect().top + part.getBoundingClientRect().height / 2))).size : null }
+            // the canvas's own pixels, 7 px wide, as high as the footer's links, ending 2 px before the switch
+            const canvas = document.getElementById('cv')
+            const [switcher, link] = [document.querySelector('.ft nav'), document.querySelector('.ft a')].map((el) => el?.getBoundingClientRect())
+            let ink = null
+            if (canvas?.width && switcher && link) {
+              const scale = canvas.width / innerWidth
+              const pixels = canvas.getContext('2d').getImageData(Math.round((switcher.left - 9) * scale), Math.round(link.top * scale), Math.round(7 * scale), Math.round(link.height * scale)).data
+              ink = 0
+              for (let i = 0; i < pixels.length; i += 4) if (pixels[i] + pixels[i + 1] + pixels[i + 2] > 180) ink++
+            }
+            return { lines, ink, deploy: deploying ? new Set(parts.map((part) => Math.round(part.getBoundingClientRect().top + part.getBoundingClientRect().height / 2))).size : null }
           })
           for (const one of now.lines) if (one.over > widest) [widest, line] = [one.over, one.text]
+          strip.push([Date.now(), now.ink])
           deploy = now.deploy
         }
+        // From five and a half seconds to one second before the deploy the film shows its last page, standing
+        // still. Earlier something passes through that strip: the wall of pages fills the whole window, and
+        // about seven seconds before the deploy the page change crosses it for a moment. A label that stands
+        // there is seen in look after look; three are asked for.
+        const before = strip.filter(([at]) => at >= Date.now() - 5500 && at <= Date.now() - 1000)
+        if (deploy !== null && !before.some(([, ink]) => ink !== null)) lines.push(`${url} at ${width} px: the film's canvas could not be read beside the language switch`)
+        else if (before.filter(([, ink]) => ink > 0).length >= 3) lines.push(`${url} at ${width} px: before its deploy the film paints into the strip beside the language switch (its own footer link runs into "DE")`)
         if (widest === -Infinity) lines.push(`${url} at ${width} px: none of the film's lines was seen`)
         else if (widest > 0) lines.push(`${url} at ${width} px: the film's line "${line}" runs ${widest} px out of the window`)
         if (deploy === null) lines.push(`${url} at ${width} px: the film's deploy was not seen`)
@@ -296,7 +317,7 @@ await check('phone', async (lines) => {
       }),
     ),
   )
-  return `the film's lines stay inside a phone from ${screens[0][0]} px, in both languages, and its status line on one row`
+  return `the film's lines stay inside a phone from ${screens[0][0]} px, in both languages, its status line on one row, and its last page's footer clear of the language switch`
 })
 
 /* ---------------------------------------------------------------- the end screen's footer and the legal pages */

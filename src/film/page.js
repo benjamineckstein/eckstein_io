@@ -184,5 +184,5 @@ if(st.bt){sh(g=>{rr(g,e.px+.5,by+.5,w1-1,bh-1,bh/2);g.strokeStyle=st.dk?'rgba(24
 else{sh(g=>{rr(g,e.px,by,w1,bh,bh/2);g.fillStyle=st.bf;g.fill()},{grp:'btn',bb:[e.px,by,e.px+w1,by+bh]});tx(l1,e.px+bh*.475,tb,bs,500,SANS,st.on,0,{grp:'btn'})}
 tx(l2,x2,tb,bs,500,SANS,IK,0,{grp:'btn2'});sh(g=>{g.fillStyle=IK;g.fillRect(x2,tb+5,w2,1)},{grp:'btn2',bb:[x2,tb+4,x2+w2,tb+6]})}
 if(e.xl){const l=e.xl;tx(s.xl,l.x,l.b,l.s,400,SANS,IK,l.ls,{grp:'xl'});const w=mw(s.xl,400,l.s,SANS,l.ls);sh(g=>{g.fillStyle=IK;g.fillRect(l.x,l.uy,w,1)},{grp:'xl',bb:[l.x,l.uy-1,l.x+w,l.uy+1]});tx(s.xh,l.x,l.hb,l.hs,400,MONO,DIM,l.hl,{grp:'xl'})}
-{const f=e.ftx,lab=mob?'Cookies':s.ck;tx('·',f.sx,f.b,f.sz,400,SANS,DIM,0,{grp:'ck',al:.7});tx(lab,f.x,f.b,f.sz,400,SANS,DIM,0,{grp:'ck'})}
+{const f=e.ftx,lab=mob?'Cookies':s.ck;if(f.x+mw(lab,400,f.sz,SANS)<=f.max-f.sz*.7){tx('·',f.sx,f.b,f.sz,400,SANS,DIM,0,{grp:'ck',al:.7});tx(lab,f.x,f.b,f.sz,400,SANS,DIM,0,{grp:'ck'})}}
 return o}

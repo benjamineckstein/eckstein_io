@@ -89,6 +89,7 @@ const runs = [
     group: 'phone',
     breaks: [
       { what: 'the first film line at 30 px on a small phone', apply: (site) => head(site, '/en/', '<style>.bt { font-size: 30px !important; }</style>'), expect: /\/en\/ at 320 px: the film's line "Everyone can use AI now\." runs \d+ px out of the window/ },
+      { what: 'a film whose own footer link runs into the language switch', apply: (site) => edit(site, '/en/', (text) => text.replace('<=f.max-f.sz*.7', '<=1e9')), expect: /\/en\/ at 320 px: before its deploy the film paints into the strip beside the language switch/ },
       { what: 'a status line that wraps in the deploy', apply: (site) => head(site, '/', '<style>html.dp .st { flex-wrap: wrap !important; }</style>'), expect: /\/ at 320 px: in the film's deploy the status line stands in \d rows/ },
     ],
   },
