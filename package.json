@@ -7,13 +7,17 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "bundle-gate": "node scripts/bundle-gate.mjs"
+    "bundle-gate": "node scripts/bundle-gate.mjs",
+    "check:browser": "node scripts/check-browser.mjs",
+    "check:browser:breaks": "node scripts/check-browser.breaks.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^7.4.13"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0",
     "typescript": "~5.7.3"
   },
   "pnpm": {

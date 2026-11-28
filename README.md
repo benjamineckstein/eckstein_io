@@ -26,6 +26,18 @@ the apex 301s to it and HTTPS is enforced. Every push to `main` deploys automati
 GitHub Actions, with a page-weight gate in the pipeline. The external link check runs on
 demand via workflow dispatch, there are no scheduled jobs.
 
+## Checks
+
+`pnpm build && pnpm check:browser` uses the built site in Chromium the way a visitor does
+(`scripts/check-browser.mjs`, about a minute and a half): no page scrolls sideways, also with a
+reader's own text spacing or type at 200 %; axe; every stop of the Tab key; the film's keys, its
+Skip button on a slow phone, replay, the Back button; the film's lines and status on a small
+phone; the footer's links and the legal pages' way back; no JavaScript; one host in every
+address the site gives of itself. `pnpm check:browser:breaks` is the proof that it can fail:
+copies of the build, each broken on purpose, and the finding each has to cause. Both run on
+GitHub beside the deploy ("Check in a browser"), never in it. They need Playwright's Chromium
+once: `pnpm exec playwright install chromium`.
+
 ## Weight budget
 
 A page view is the HTML document (styles and the film script inlined), two woff2 fonts and the

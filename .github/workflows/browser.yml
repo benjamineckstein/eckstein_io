@@ -1,0 +1,58 @@
+name: Check in a browser
+
+# What only a browser can show of the card (scripts/check-browser.mjs): no page scrolls sideways,
+# also with a reader's own text spacing or larger type; axe; the Tab key's stops; the film's keys,
+# its Skip button and what Back does; the film on a small phone; the footer and the legal pages;
+# one host in every address the site gives. Then the proof that the check can fail
+# (scripts/check-browser.breaks.mjs): copies of the build, each broken on purpose.
+#
+# Beside the deploy, not in it: a browser's timing must not hold a deploy back. A red run here
+# on main says that the card which just went out misbehaves for a visitor.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # both steps take about four minutes; a browser that hangs must not take six hours
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: "22"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # the Chromium that belongs to the Playwright in the lockfile (its headless build is all
+      # the check starts), and what it needs of the system
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Build
+        run: pnpm build
+
+      - name: Check in a browser
+        run: pnpm check:browser
+
+      - name: Check the check
+        run: pnpm check:browser:breaks
