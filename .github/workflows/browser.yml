@@ -3,7 +3,7 @@ name: Check in a browser
 # What only a browser can show of the card (scripts/check-browser.mjs): no page scrolls sideways,
 # also with a reader's own text spacing or larger type; axe; the Tab key's stops; the film's keys,
 # its Skip button and what Back does; the film on a small phone; the footer and the legal pages;
-# one host in every address the site gives. Then the proof that the check can fail
+# one host in every address the site gives; every page HTML as HTML allows it. Then the proof that the check can fail
 # (scripts/check-browser.breaks.mjs): copies of the build, each broken on purpose.
 #
 # Beside the deploy, not in it: a browser's timing must not hold a deploy back. A red run here

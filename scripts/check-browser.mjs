@@ -446,7 +446,8 @@ await check('html', async (lines) => {
   const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? walk(join(dir, name)) : [join(dir, name)]))
   const built = walk(dist).filter((file) => file.endsWith('.html'))
   for (const file of built) {
-    const report = await validator.validateString(readFileSync(file, 'utf8'), file)
+    // (without its comments: one can switch a rule off for the line after it, and says nothing to a visitor)
+    const report = await validator.validateString(readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, ''), file)
     for (const result of report.results) for (const message of result.messages) lines.push(`${file.slice(dist.length + 1)}: ${message.message} (${message.ruleId}) at ${message.selector ?? `line ${message.line}`}`)
   }
   if (built.length < 5) lines.push(`only ${built.length} pages were found to read`)
