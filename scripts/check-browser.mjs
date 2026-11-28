@@ -7,11 +7,12 @@
 // It serves the built site itself and uses it in Chromium the way a visitor does. Each group asks for something
 // that went wrong once and that no build step sees: a page that scrolls sideways with a reader's own text
 // spacing, a Tab key that restarted the film, a Skip button that came nine seconds late on a slow phone, a
-// film line cut off on a small one, addresses that named a host which only redirects.
+// film line cut off on a small one, addresses that named a host which only redirects, markup HTML does not
+// allow (a browser repairs it and says nothing).
 //
 // Exits with 1 on a finding. BROWSER_PATH names another Chromium (GitHub's runner has the headless shell).
 import { createServer } from 'node:http'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -433,6 +434,23 @@ await check('host', async (lines) => {
   const card = text('benjamin.vcf')
   if (/[^\r]\n/.test(card) || !card.includes('\r\n')) lines.push('benjamin.vcf: its lines do not end with CR LF')
   return `every address the site gives of itself is at ${host}; each language's preview image is there at the size its page says; the vCard's lines end as its format asks`
+})
+
+/* ---------------------------------------------------------------- html: every page is HTML as HTML allows it */
+// The footer's language switch, a <nav>, stood inside a <span> for as long as the end screen exists: a browser
+// takes it, axe says nothing, and it is not HTML. A validator reads every built page: which element may stand
+// in which, which attribute an element takes, no id twice, and what a screen reader needs of the markup.
+await check('html', async (lines) => {
+  const { HtmlValidate, StaticConfigLoader } = require('html-validate')
+  const validator = new HtmlValidate(new StaticConfigLoader({ root: true, extends: ['html-validate:standard', 'html-validate:a11y'] }))
+  const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? walk(join(dir, name)) : [join(dir, name)]))
+  const built = walk(dist).filter((file) => file.endsWith('.html'))
+  for (const file of built) {
+    const report = await validator.validateString(readFileSync(file, 'utf8'), file)
+    for (const result of report.results) for (const message of result.messages) lines.push(`${file.slice(dist.length + 1)}: ${message.message} (${message.ruleId}) at ${message.selector ?? `line ${message.line}`}`)
+  }
+  if (built.length < 5) lines.push(`only ${built.length} pages were found to read`)
+  return `${built.length} pages are HTML as HTML allows it`
 })
 
 await browser.close()

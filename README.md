@@ -34,7 +34,8 @@ reader's own text spacing and in a window zoomed to 200 % (zoom is what enlarges
 every size is set in px, which a browser's larger default type does not move); axe; every stop of the Tab key; the film's keys, its
 Skip button on a slow phone, replay, the Back button; the film's lines and status on a small
 phone; the footer's links and the legal pages' way back; no JavaScript; one host in every
-address the site gives of itself. `pnpm check:browser:breaks` is the proof that it can fail:
+address the site gives of itself; every page HTML as HTML allows it (html-validate: a browser
+repairs what is not, and says nothing). `pnpm check:browser:breaks` is the proof that it can fail:
 copies of the build, each broken on purpose, and the finding each has to cause. Both run on
 GitHub beside the deploy ("Check in a browser"), never in it. They need Playwright's Chromium
 once: `pnpm exec playwright install chromium`.
@@ -47,8 +48,8 @@ favicon.
 - Target: under 105 kB total transfer (what actually goes over the wire; GitHub Pages serves
   text assets compressed, woff2 already is).
 - Hard CI gate: 180 kB raw, enforced by `scripts/bundle-gate.mjs` on every deploy.
-- Measured: about 160.8 kB raw and 94.1 kB transfer per page. The HTML is 111.0 kB raw,
-  44.2 kB gzipped; the two fonts are 49.6 kB.
+- Measured: about 161.0 kB raw and 94.2 kB transfer per page. The HTML is 111.2 kB raw,
+  44.3 kB gzipped; the two fonts are 49.6 kB.
 
 Run `pnpm build && pnpm bundle-gate` to see the current numbers.
 

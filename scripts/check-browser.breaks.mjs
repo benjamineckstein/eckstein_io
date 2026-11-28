@@ -105,6 +105,13 @@ const runs = [
     ],
   },
   {
+    group: 'html',
+    breaks: [
+      { what: 'the language switch inside a span again', apply: (site) => edit(site, '/en/', (text) => text.replace(/<div class="r"([^>]*)>([\s\S]*?<\/nav>)<\/div>/, '<span class="r"$1>$2</span>')), expect: /en\/index\.html: <nav> element is not permitted as content under <span> \(element-permitted-content\)/ },
+      { what: 'a paragraph that is given a name', apply: (site) => foot(site, '/impressum/', '<p aria-label="Hinweis">Text</p>'), expect: /impressum\/index\.html: .*aria-label.* \(aria-label-misuse\)/ },
+    ],
+  },
+  {
     group: 'host',
     breaks: [
       { what: 'a canonical address at the host that redirects', apply: (site) => edit(site, '/', (text) => text.replace('rel="canonical" href="https://www.', 'rel="canonical" href="https://')), expect: /index\.html: the canonical address is https:\/\/eckstein\.io\// },
