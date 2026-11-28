@@ -451,7 +451,29 @@ await check('html', async (lines) => {
     for (const result of report.results) for (const message of result.messages) lines.push(`${file.slice(dist.length + 1)}: ${message.message} (${message.ruleId}) at ${message.selector ?? `line ${message.line}`}`)
   }
   if (built.length < 5) lines.push(`only ${built.length} pages were found to read`)
-  return `${built.length} pages are HTML as HTML allows it`
+  // And the styles in them: no media query that only the newest browsers read. The source says
+  // "max-width: 640px"; the build, left to its default, wrote "width<=640px", which Safari reads from 16.4 on:
+  // an iPhone on iOS 15 got the wide layout and the film's desktop sizes. astro.config.mjs names the browsers.
+  const unread = (query) => {
+    for (const one of query.split(',').map((part) => part.trim())) {
+      if (/\(\s*[\w-]+\s*[<>]=?|[<>]=?\s*[\w-]+\s*\)/.test(one)) return 'a range is read by Safari from 16.4 on'
+      if (/(^|[\s(])not[\s(]/.test(one.replace(/^not\s+(all|screen|print)\s+and\s+/, ''))) return 'a "not" inside the condition is read by Safari from 16.4 on'
+    }
+    return null
+  }
+  let queries = 0
+  for (const file of built) {
+    const said = new Set()
+    for (const [, css] of readFileSync(file, 'utf8').matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) {
+      for (const [, query] of css.matchAll(/@media\s*([^{;]+)\{/g)) {
+        queries++
+        const why = unread(query.trim())
+        if (why && !said.has(query)) said.add(query) && lines.push(`${file.slice(dist.length + 1)}: @media ${query.trim()}: ${why}`)
+      }
+    }
+  }
+  if (!queries) lines.push('no media query was found in any page: the styles are not where this looks')
+  return `${built.length} pages are HTML as HTML allows it, and their ${queries} media queries are ones every browser since 2021 reads`
 })
 
 await browser.close()

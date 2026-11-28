@@ -109,6 +109,7 @@ const runs = [
     breaks: [
       { what: 'the language switch inside a span again', apply: (site) => edit(site, '/en/', (text) => text.replace(/<div class="r"([^>]*)>([\s\S]*?<\/nav>)<\/div>/, '<span class="r"$1>$2</span>')), expect: /en\/index\.html: <nav> element is not permitted as content under <span> \(element-permitted-content\)/ },
       { what: 'a paragraph that is given a name', apply: (site) => foot(site, '/impressum/', '<p aria-label="Hinweis">Text</p>'), expect: /impressum\/index\.html: .*aria-label.* \(aria-label-misuse\)/ },
+      { what: 'a media query written for the newest browsers only', apply: (site) => head(site, '/en/', '<style>@media (width<=640px){.cp{margin-bottom:1px}}</style>'), expect: /en\/index\.html: @media \(width<=640px\): a range is read by Safari from 16\.4 on/ },
       { what: 'a comment that switches the rule off for a block inside a list', apply: (site) => foot(site, '/datenschutz/', '<ul><!-- [html-validate-disable-next element-permitted-content] --><p>kein Eintrag</p></ul>'), expect: /datenschutz\/index\.html: .* \(element-permitted-content\)/ },
     ],
   },
