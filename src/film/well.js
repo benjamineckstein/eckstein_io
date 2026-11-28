@@ -30,7 +30,14 @@ const tokHTML=s=>s.split(' ').map((w,i)=>{const m=w.match(/^(.*?)([.?!,…]*)$/)
 function fitEnd(){const ln=LINE,qs=narrow?split2(ln[1]):[ln[1]];E.aL.innerHTML='<i class="bl"></i>'+tokHTML(ln[0]);E.bL.innerHTML=qs.map(x=>`<span class="l"><i class="bl"></i>${tokHTML(x)}</span>`).join(' ');
 const cs=getComputedStyle(E.end),avail=E.end.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),m=cvs(8,8).getContext('2d');m.font=`300 100px ${SANS}`;if(HASLS)m.letterSpacing='-3.5px';
 const wm=Math.max(...qs.map(x=>m.measureText(x).width)),size=Math.min(avail*.97/wm*100,narrow?Math.min(84,vh*.1):Math.min(184,vh*.2));
-R.style.setProperty('--bS',size.toFixed(1)+'px');R.style.setProperty('--aS',(narrow?Math.min(19,vw*.05):cl(vw*.0185,19,27)).toFixed(1)+'px')}
+R.style.setProperty('--bS',size.toFixed(1)+'px');R.style.setProperty('--aS',(narrow?Math.min(19,vw*.05):cl(vw*.0185,19,27)).toFixed(1)+'px');
+giveWay();if(SEEN){SEEN.disconnect();for(const l of E.bL.querySelectorAll('.l'))SEEN.observe(l)}}
+/* The line is measured on a canvas, in the site's own spacing: a reader's letter spacing (WCAG 1.4.12) or another font
+   makes it wider than that, and "Limit?" stood outside the window. The size gives way until the line as it is set fits:
+   when it is fitted, and when the line grows later (a style a reader's tool adds to the open page). */
+function giveWay(){const cs=getComputedStyle(E.end),avail=E.end.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),now=parseFloat(getComputedStyle(R).getPropertyValue('--bS')),
+set=Math.max(0,...[...E.bL.querySelectorAll('.l')].map(l=>l.scrollWidth));if(now>0&&avail>0&&set>avail+1)R.style.setProperty('--bS',(now*avail/set*.98).toFixed(1)+'px')}
+const SEEN=typeof ResizeObserver<'u'?new ResizeObserver(giveWay):null;
 function measureG(){const wb=E.who.getBoundingClientRect().bottom+scrollY,at=Math.min(E.st.getBoundingClientRect().top,E.aL.getBoundingClientRect().top)+scrollY,reg=Math.max(80,at-wb),f=cl(reg*(narrow?.78:.62)/vh,.1,.28);WG=(1/f-1)/NW;
 const tc=narrow?[vw*.68,(wb+at)/2]:[vw*.69,wb+reg*.45];VPW=[(tc[0]-vw/2*f)/(1-f),(tc[1]-vh/2*f)/(1-f)]}
 /* the end frame as the canvas pages need it: every kept element's position, baseline and type, in css px */

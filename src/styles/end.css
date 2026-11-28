@@ -159,6 +159,8 @@
 
 .l {
   display: block;
+  /* as wide as its words: the script watches the line for growing wider than the window (film/well.js) */
+  width: max-content;
   white-space: nowrap;
 }
 
@@ -279,6 +281,10 @@
     align-self: center;
     margin: 0 0 16px;
     font-size: 12px;
+    /* beside the button: where the two do not fit one line (320 px, a reader's own letter spacing) the status
+       takes a second line and does not run under the button */
+    flex-wrap: wrap;
+    row-gap: 2px;
   }
 
   .rp {

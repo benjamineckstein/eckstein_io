@@ -70,6 +70,8 @@ a {
 }
 
 .legal {
+  /* a word longer than its line breaks (a reader's own spacing or larger type makes "Datenschutz-Grundverordnung" one) */
+  overflow-wrap: break-word;
   width: 100%;
   max-width: 38rem;
   margin: 0 auto;
