@@ -40,6 +40,7 @@ const runs = [
       { what: 'long words on a legal page that do not break', apply: (site) => head(site, '/datenschutz/', '<style>.legal { overflow-wrap: normal !important; }</style>'), expect: /\/datenschutz\/ at 320 px, .*text spacing.*scrolls sideways/ },
       { what: 'a script that throws', apply: (site) => foot(site, '/impressum/', '<script>throw new Error("broken on purpose")</script>'), expect: /broken on purpose/ },
       { what: 'a headline that does not give way', apply: (site) => head(site, '/en/', '<style>html { --bS: 96px !important; }</style>'), expect: /\/en\/ at 320 px scrolls sideways/ },
+      { what: 'an end screen wider than a window zoomed to 200 %', apply: (site) => head(site, '/impressum/', '<style>@media (min-width: 600px) and (max-width: 700px) { .legal { min-width: 720px; } }</style>'), expect: /\/impressum\/ at 640 px scrolls sideways/ },
       { what: 'a status line that may not wrap beside the button', apply: (site) => head(site, '/', '<style>@media (max-width: 640px) { .st { flex-wrap: nowrap !important; } }</style>'), expect: /\/ at 320 px, laid out with a reader's text spacing: \d+ part\(s\) of the status line stand under the replay button/ },
     ],
   },
@@ -49,7 +50,7 @@ const runs = [
   },
   {
     group: 'keys',
-    breaks: [{ what: 'links that show nothing with the focus on them', apply: (site) => head(site, '/impressum/', '<style>:focus-visible { outline: none !important; }</style>'), expect: /\/impressum\/: .* shows no ring/ }],
+    breaks: [{ what: 'links that show nothing with the focus on them', apply: (site) => head(site, '/impressum/', '<style>:focus-visible { outline: none !important; }</style>'), expect: /\/impressum\/ at \d+ px: .* shows no ring/ }],
   },
   {
     group: 'film',
@@ -59,7 +60,6 @@ const runs = [
     group: 'film',
     breaks: [
       { what: 'Skip, invisible with the focus on it', apply: (site) => head(site, '/', '<style>#skip:focus-visible { opacity: 0 !important; }</style>'), expect: /Skip has the keyboard's focus and is drawn at 0: an invisible button/ },
-      { what: 'a Skip button that comes six seconds late', apply: (site) => head(site, '/', '<style>#skip { transition: opacity 0s 6s; }</style>'), expect: /on a slow phone Skip (comes after|is not shown)/ },
       { what: 'a Skip button a finger gets 30 px of', apply: (site) => head(site, '/', '<style>#skip::after { inset: 0 !important; }</style>'), expect: /a finger gets 30 px of Skip/ },
     ],
   },
@@ -68,6 +68,21 @@ const runs = [
     breaks: [
       { what: 'a film that does not know a visitor came back', apply: (site) => first(site, '/', `<script>performance.getEntriesByType = () => []</script>`), expect: /back from the Impressum the film is "run"/ },
       { what: 'a kept page that goes on with the film', apply: (site) => first(site, '/', `<script>addEventListener('pageshow', (event) => event.stopImmediatePropagation(), true)</script>`), expect: /a kept page shown again mid-film leaves the film "run"/ },
+    ],
+  },
+  {
+    // (in a run of its own: late, the button is also invisible when the keyboard finds it, which is the break above)
+    group: 'film',
+    breaks: [{ what: 'a Skip button that comes six seconds late', apply: (site) => head(site, '/', '<style>#skip { transition: opacity 0s 6s; }</style>'), expect: /on a slow phone Skip (comes after|is not shown)/ }],
+  },
+  {
+    group: 'film',
+    breaks: [
+      {
+        what: 'a replay button that acts while the film still fades into the end screen',
+        apply: (site) => edit(site, '/', (text) => text.replace("{if(mode==='end')guarded(startTrailer)}", '{guarded(startTrailer)}')),
+        expect: /the replay button pressed while the end screen comes leaves the film "run": it started again/,
+      },
     ],
   },
   {
@@ -84,6 +99,7 @@ const runs = [
       { what: 'footer links without a reach', apply: (site) => head(site, '/en/', '<style>.ft a::after { content: none !important; }</style>'), expect: /\/en\/\?end=1: a finger 10 px (above|below) "Impressum" misses it/ },
       { what: 'an Impressum that always leads back to the German page', apply: (site) => foot(site, '/impressum/', `<script>document.querySelector('a.back').setAttribute('href', '/?end=1')</script>`), expect: /the Impressum, come to from \/en\/, leads back to \/\?end=1/ },
       { what: 'legal links whose reach lies across the line above', apply: (site) => head(site, '/datenschutz/', '<style>.site-footer a { padding: 13px 0 !important; margin: -13px 0 !important; }</style>'), expect: /\/datenschutz\/: \d+ pair\(s\) of links reach across each other/ },
+      { what: 'an end screen that is there and not seen without JavaScript', apply: (site) => head(site, '/en/', '<noscript><style>#end { visibility: hidden; }</style></noscript>'), expect: /\/en\/ without JavaScript shows no name and 0 of the three links/ },
       { what: 'a 404 page whose English line does not say so', apply: (site) => edit(site, '/404.html', (text) => text.replace(' lang="en">Page not found', '>Page not found')), expect: /the 404 page marks no line as English/ },
     ],
   },

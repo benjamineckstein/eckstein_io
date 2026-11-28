@@ -29,8 +29,9 @@ demand via workflow dispatch, there are no scheduled jobs.
 ## Checks
 
 `pnpm build && pnpm check:browser` uses the built site in Chromium the way a visitor does
-(`scripts/check-browser.mjs`, about a minute and a half): no page scrolls sideways, also with a
-reader's own text spacing or type at 200 %; axe; every stop of the Tab key; the film's keys, its
+(`scripts/check-browser.mjs`, about two minutes): no page scrolls sideways, also with a
+reader's own text spacing and in a window zoomed to 200 % (zoom is what enlarges the type here:
+every size is set in px, which a browser's larger default type does not move); axe; every stop of the Tab key; the film's keys, its
 Skip button on a slow phone, replay, the Back button; the film's lines and status on a small
 phone; the footer's links and the legal pages' way back; no JavaScript; one host in every
 address the site gives of itself. `pnpm check:browser:breaks` is the proof that it can fail:

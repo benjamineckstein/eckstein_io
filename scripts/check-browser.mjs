@@ -73,9 +73,12 @@ const state = (page) => page.evaluate(() => ({ film: document.documentElement.cl
 
 /* ---------------------------------------------------------------- pages: no error, nothing out of the window */
 await check('pages', async (lines) => {
-  const widths = [320, 390, 768, 1280, 1920]
-  for (const width of widths) {
-    const context = await browser.newContext({ viewport: { width, height: width < 700 ? 700 : 900 }, reducedMotion: 'reduce' })
+  // Phones, a tablet, a laptop, a wide screen; and 640 by 400: a laptop's window zoomed to 200 % (WCAG 1.4.4).
+  // Zoom is what enlarges this site's type: every size on it is set in px, which a browser's larger default
+  // type does not move. (An earlier version of this check set `font-size: 200%` on the page and enlarged nothing.)
+  const screens = [[320, 700], [390, 700], [640, 400], [768, 900], [1280, 900], [1920, 900]]
+  for (const [width, height] of screens) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error).slice(0, 140)))
@@ -92,17 +95,11 @@ await check('pages', async (lines) => {
       await wait(250)
       const spaced = await sideways(page)
       if (spaced > 0) lines.push(`${url} at ${width} px, a reader's text spacing added to the open page: scrolls sideways by ${spaced} px`)
-      // ... and a reader's larger type
-      await page.goto(base + url, { waitUntil: 'load' })
-      await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
-      await wait(250)
-      const large = await sideways(page)
-      if (large > 0) lines.push(`${url} at ${width} px with type at 200 %: scrolls sideways by ${large} px`)
     }
     for (const error of new Set(errors)) lines.push(`at ${width} px: ${error}`)
     await context.close()
     // ... and the spacing there before the page is laid out (a user style)
-    const styled = await browser.newContext({ viewport: { width, height: width < 700 ? 700 : 900 }, reducedMotion: 'reduce' })
+    const styled = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
     await styled.addInitScript((css) => {
       addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css })))
     }, SPACING)
@@ -123,7 +120,7 @@ await check('pages', async (lines) => {
     }
     await styled.close()
   }
-  return `${PAGES.length + 1} pages at ${widths.length} widths: no error, no sideways scroll, also with a reader's text spacing and with type at 200 %`
+  return `${PAGES.length + 1} pages on ${screens.length} screens, a laptop's window zoomed to 200 % among them: no error, no sideways scroll, also with a reader's text spacing`
 })
 
 /* ---------------------------------------------------------------- axe */
@@ -147,8 +144,9 @@ await check('axe', async (lines) => {
 /* ---------------------------------------------------------------- the keyboard on the pages that stand still */
 await check('keys', async (lines) => {
   let stops = 0
-  for (const url of PAGES) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  // on a laptop, and in its window zoomed to 200 %, where a stop has to be scrolled into view
+  for (const [url, viewport] of PAGES.flatMap((url) => [{ width: 1280, height: 800 }, { width: 640, height: 400 }].map((viewport) => [url, viewport]))) {
+    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' })
     await page.goto(base + url, { waitUntil: 'load' })
     await wait(400)
     let first = null
@@ -164,13 +162,13 @@ await check('keys', async (lines) => {
       if (!at || at.name === first) break
       first ??= at.name
       stops++
-      if (!at.inside) lines.push(`${url}: ${at.name} takes the focus outside the window`)
-      if (!at.ring) lines.push(`${url}: ${at.name} shows no ring with the focus on it`)
+      if (!at.inside) lines.push(`${url} at ${viewport.width} px: ${at.name} takes the focus outside the window`)
+      if (!at.ring) lines.push(`${url} at ${viewport.width} px: ${at.name} shows no ring with the focus on it`)
     }
     await page.close()
   }
-  if (stops < 20) lines.push(`only ${stops} stops of the Tab key on ${PAGES.length} pages`)
-  return `${stops} stops of the Tab key on ${PAGES.length} pages, each inside the window and with a ring`
+  if (stops < 40) lines.push(`only ${stops} stops of the Tab key on ${PAGES.length} pages in two windows`)
+  return `${stops} stops of the Tab key on ${PAGES.length} pages, on a laptop and zoomed to 200 %, each inside the window and with a ring`
 })
 
 /* ---------------------------------------------------------------- the film: keys, Skip, replay, coming back */
@@ -191,14 +189,21 @@ await check('film', async (lines) => {
   await wait(150)
   const skipped = await state(page)
   if (!skipped.endLive || skipped.focus !== 'H1') lines.push(`after Enter on Skip the end screen is ${skipped.endLive ? 'live' : 'not live'} and the focus is on "${skipped.focus}" (the name)`)
-  // the same key again, while the film still fades into the end screen: nothing starts over
-  await page.keyboard.press('Enter')
-  await wait(1300)
-  const settled = await state(page)
-  if (settled.film !== 'fin') lines.push(`a second Enter while the end screen comes leaves the film "${settled.film}": it started again`)
   await page.keyboard.press('Tab')
   const next = await state(page)
   if (next.focus !== 'rp') lines.push(`from the name the next Tab leads to "${next.focus}", not to the replay button`)
+  // The replay button, pressed while the film still fades into the end screen (the keys meant for Skip landed
+  // there): nothing starts over. Pressed in the page, in the moment it is asked whether the fade still runs:
+  // a slow machine that comes after the fade has not asked the question, and says so.
+  const pressed = await page.evaluate(() => {
+    const fading = document.documentElement.className === 'run' && !document.getElementById('end').inert
+    if (fading) document.getElementById('rp').click()
+    return fading
+  })
+  await wait(1400)
+  const settled = await state(page)
+  if (!pressed) lines.push('the replay button could not be pressed while the film fades into the end screen: the fade was over (a slow machine?)')
+  else if (settled.film !== 'fin') lines.push(`the replay button pressed while the end screen comes leaves the film "${settled.film}": it started again`)
   await page.keyboard.press('Enter')
   const again = await until(() => state(page), (now) => now.film === 'run', 1500)
   if (again.film !== 'run') lines.push(`on the end screen, Enter on the replay button leaves the film "${again.film}"`)
@@ -237,7 +242,8 @@ await check('film', async (lines) => {
   await session.send('Emulation.setCPUThrottlingRate', { rate: 6 })
   const started = Date.now()
   await slow.goto(base + '/', { waitUntil: 'commit' })
-  const seen = await until(() => slow.evaluate(() => Number(getComputedStyle(document.getElementById('skip') ?? document.body).opacity)).catch(() => 0), (opacity) => opacity > 0.9, 8000)
+  // (a page that has no button yet shows none: the body's own opacity, 1, once answered for it)
+  const seen = await until(() => slow.evaluate(() => (document.getElementById('skip') ? Number(getComputedStyle(document.getElementById('skip')).opacity) : 0)).catch(() => 0), (opacity) => opacity > 0.9, 8000)
   const after = Date.now() - started
   if (seen <= 0.9) lines.push(`on a slow phone Skip is not shown ${Math.round(after / 100) / 10} s in`)
   else if (after > 4500) lines.push(`on a slow phone Skip comes after ${Math.round(after / 100) / 10} s`)
@@ -264,7 +270,8 @@ await check('phone', async (lines) => {
         let widest = -Infinity
         let line = ''
         let deploy = null
-        for (let i = 0; i < 440 && !deploy; i++) {
+        // by the clock, not by a number of looks: the film is 46 s long and may hold up to 7 s before it starts
+        for (const end = Date.now() + 65_000; Date.now() < end && !deploy; ) {
           await wait(100)
           const now = await page.evaluate(() => {
             // a line of the film counts while it stands in its box (it slides in from below)
@@ -359,7 +366,11 @@ await check('legal', async (lines) => {
   const still = await plain.newPage()
   for (const url of ['/', '/en/']) {
     await still.goto(base + url, { waitUntil: 'load' })
-    const seen = await still.evaluate(() => ({ name: document.querySelector('#who h1')?.getClientRects().length ?? 0, links: [...document.querySelectorAll('.ln a')].filter((link) => link.getClientRects().length).length }))
+    const seen = await still.evaluate(() => {
+      // seen: laid out, not hidden and not transparent (a box alone is also what an invisible element has)
+      const shown = (el) => !!el?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true })
+      return { name: shown(document.querySelector('#who h1')), links: [...document.querySelectorAll('.ln a')].filter(shown).length }
+    })
     if (!seen.name || seen.links < 3) lines.push(`${url} without JavaScript shows ${seen.name ? 'the name' : 'no name'} and ${seen.links} of the three links`)
   }
   await plain.close()
