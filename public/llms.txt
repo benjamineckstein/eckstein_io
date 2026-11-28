@@ -13,8 +13,8 @@
 - Source of this site: https://github.com/benjamineckstein/eckstein_io
 
 ## Machine-readable
-- Structured card (schema.org Person): https://eckstein.io/benjamin.json
-- vCard: https://eckstein.io/benjamin.vcf
+- Structured card (schema.org Person): https://www.eckstein.io/benjamin.json
+- vCard: https://www.eckstein.io/benjamin.vcf
 
 ## Links
 - Email: benjamin@eckstein.io

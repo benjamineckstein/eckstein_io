@@ -32,3 +32,18 @@ const commitUrl = commitHash === 'dev' ? REPO_URL : `${REPO_URL}/commit/${commit
     {lang === 'de' ? 'Keine Cookies. Kein Tracking.' : 'No cookies. No tracking.'}
   </p>
 </footer>
+
+{/* The legal pages are German only. Whoever came to them from the English page goes back to it: read from where
+    the visitor came, and handed on between the legal pages as "#en" (nothing is stored, no address changes). */}
+<script is:inline>
+  try {
+    const from = document.referrer ? new URL(document.referrer) : null
+    if (location.hash === '#en' || (from && from.origin === location.origin && from.pathname.startsWith('/en/'))) {
+      for (const back of document.querySelectorAll('a.back[href="/?end=1"]')) {
+        back.href = '/en/?end=1'
+        back.hreflang = 'en'
+      }
+      for (const link of document.querySelectorAll('.footer-links a[href^="/"]')) link.setAttribute('href', link.getAttribute('href') + '#en')
+    }
+  } catch (e) {}
+</script>

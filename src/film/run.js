@@ -38,8 +38,11 @@ E.pill.style.transform=`translate(-50%,-50%) translateY(${((1-pin)*14+up*PUP).to
 const n=typed(t);if(n!==lastN){lastN=n;E.ty.textContent=PROMPT.slice(0,n);E.ph.style.display=n?'none':''}
 E.ca.style.visibility=t<T.ent&&(hold?((now()-HOLD0)%1040)<520:((t>=T.ty0&&t<T.ty1+.12)||((t-T.pa)%1.04)<.52))?'visible':'hidden';
 E.sd.className='sd'+(n>0?' on':'')+(t>=T.ent&&t<T.pop+.3?' gen':'');E.sd.style.transform=`scale(${(1-.13*Math.sin(Math.PI*P(t,T.ent,T.ent+.2))).toFixed(4)})`;
-band(t);hud(t);cardsAt(t);deployAt(t);op(E.skip,eSoft(P(t,1.5,2.2))*(1-eSoft(P(t,T.pg0+.4,T.pg1))));
+band(t);hud(t);cardsAt(t);deployAt(t);op(E.skip,skipIn(t)*(1-eSoft(P(t,T.pg0+.4,T.pg1))));
 const on=t>=T.ho?1:0;op(E.aL,on);op(E.bL,on);op(E.who,on);E.li.forEach(li=>op(li,on));op(E.ft,on);op(E.rp,eSoft(P(t,T.ho+.15,T.ho+.6)))}
+/* "Skip" comes by the clock on the wall, not by the film's: the film holds on its first picture until fonts and
+   bitmaps are in, up to 7 s on a slow phone, and showed nothing but an empty field for as long, with no way out named */
+let W0=0;const skipIn=t=>eSoft(P(mode==='trailer'?Math.max(t,(now()-W0)/1000):t,1.5,2.2));
 /* ---------- one frame of the film: a pure function of t ---------- */
 function render(t){if(!ready)return;const c=X2;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
 if(t<T.nf1){c.fillStyle=INK;c.fillRect(0,0,cw2,ch2);if(t<T.fw0)actI(t);else actII(t);if(t>=T.nf0){nightFall(t);renderNight(t,false)}return}
@@ -78,19 +81,22 @@ function frame(t,hold){render(t);renderDOM(t,hold)}
 /* the film holds on the prompt (complete pill, blinking caret) until the fonts are in and the queue is done; then it types */
 const HOLD_T=T.ty0-.02;
 function loop(){raf=requestAnimationFrame(loop);try{
-if(mode==='trailer'){if(!ready){t0=now();return}const fs=now();let t=clock(),hold=false;calm=fs-lastF<40?calm+1:0;lastF=fs;
+if(mode==='trailer'){if(!ready){t0=now();op(E.skip,skipIn(0));return}const fs=now();let t=clock(),hold=false;calm=fs-lastF<40?calm+1:0;lastF=fs;
 if(!released&&t>=HOLD_T){if(!holdStart){holdStart=fs;HOLD0=fs}const done=ready&&!JOBS.length&&calm>=3;if(done||fs-holdStart>7e3){released=true;if(PERF)PF.hold=+(fs-holdStart).toFixed(0)}else hold=true;t0=fs-HOLD_T*1000;t=HOLD_T}
 if(t>=T.END){setEnd();return}
 if(ready&&JOBS.length&&(hold||t>=T.pa+.44))runJobs(hold?36:7,released,hold);
 frame(t,hold)}
 else if(mode==='skip')skipFrame();else if(mode==='end')ambient()}catch(e){endOnError(e)}}
 const MANAGED=()=>[E.tl,E.skip,E.pill,E.band,E.bt1,E.bt2,E.hud,...E.hl,E.who,E.rp,E.st,E.aL,E.bL,E.ft,...E.li];
-function liveEnd(){E.end.inert=false;E.end.removeAttribute('aria-hidden');E.sum.hidden=true}
+/* the end screen becomes the page. If "Skip" had the focus (pressed by keyboard, or still focused when the film ran
+   out), the name takes it: the button goes, and from nowhere the next Tab left the page */
+const H1=E.who.querySelector('h1');if(H1)H1.tabIndex=-1;
+function liveEnd(){const had=document.activeElement===E.skip;E.end.inert=false;E.end.removeAttribute('aria-hidden');E.sum.hidden=true;if(had&&H1)H1.focus({preventScroll:true})}
 const endTT=()=>(now()-endT0)/1000;
 function setEnd(tt){mode='end';cancelAnimationFrame(raf);raf=0;MANAGED().forEach(el=>el.removeAttribute('style'));R.className='fin';E.sw.textContent='live';liveEnd();if(ready&&SIG!==sigNow())refit();
 const base=tt??(T.END-T.wo0);endT0=now()-base*1000;frozen=null;if(RM||(seekT!==null&&!endQ)){frozen=base;drawEnd(frozen);return}raf=requestAnimationFrame(loop)}
 function startTrailer(){R.className='run';mode='trailer';E.end.inert=true;E.end.setAttribute('aria-hidden','true');E.sum.hidden=false;PX=PY=PXT=PYT=0;frozen=null;AP0=AP0F;released=false;holdStart=0;MANAGED().forEach(el=>el.removeAttribute('style'));
-scrollTo(0,0);lastN=-1;if(fontsOK)layout(1);t0=now();cancelAnimationFrame(raf);raf=document.hidden?(pausedAt=0):requestAnimationFrame(loop)}
+scrollTo(0,0);lastN=-1;if(fontsOK)layout(1);t0=W0=now();cancelAnimationFrame(raf);raf=document.hidden?(pausedAt=0):requestAnimationFrame(loop)}
 function snap(){REHX.setTransform(1,0,0,1,0,0);REHX.globalAlpha=1;REHX.globalCompositeOperation='copy';REHX.drawImage(CV,0,0);REHX.globalCompositeOperation='source-over'}
 function startSkip(){if(mode!=='trailer')return;if(!ready)layout();const t=clock();if(t>=T.ho){AP0=AP0F;setEnd(t-T.wo0);return}mode='skip';skipFrom=t;skipT0=now();snap();liveEnd();R.classList.remove('dp');E.sw.textContent='live';AP0=T.END-T.wo0+.5}
 function skipDraw(q){drawEnd(T.END-T.wo0);const c=X2,a=1-sst(0,.9,q),sc=1+.14*eIn(q);if(a>0){c.globalAlpha=a;c.drawImage(REH,(cw2-cw2*sc)/2,(ch2-ch2*sc)/2,cw2*sc,ch2*sc);c.globalAlpha=1}
@@ -101,12 +107,13 @@ mode='end';cancelAnimationFrame(raf);raf=0;MANAGED().forEach(el=>el.removeAttrib
 function guarded(fn){try{fn()}catch(e){endOnError(e)}}
 addEventListener('pointermove',e=>{if(mode==='end'&&e.pointerType!=='touch'){PXT=cl(e.clientX/vw*2-1,-1,1);PYT=cl(e.clientY/vh*2-1,-1,1)}},{passive:true});
 function ambient(){if(document.hidden||(++fc&1))return;PX+=(PXT-PX)*.045;PY+=(PYT-PY)*.045;drawEnd(endTT())}
-['pointerdown','keydown','wheel','touchmove'].forEach(ev=>addEventListener(ev,e=>{if(mode!=='trailer')return;if(ev==='keydown'&&(e.repeat||['Shift','Alt','Control','Meta'].includes(e.key)))return;guarded(startSkip)},{passive:true}));
+['pointerdown','keydown','wheel','touchmove'].forEach(ev=>addEventListener(ev,e=>{if(mode!=='trailer')return;if(ev==='keydown'&&(e.repeat||['Shift','Alt','Control','Meta','Tab'].includes(e.key)))return;guarded(startSkip)},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(mode!=='trailer')return;if(document.hidden){pausedAt=clock();cancelAnimationFrame(raf);raf=0}else if(pausedAt!==null){t0=now()-pausedAt*1000;pausedAt=null;raf=requestAnimationFrame(loop)}});
 function relayout(){if(mode==='skip'||mode==='pre')return;const t=mode==='trailer'?clock():0;if(!fontsOK&&mode==='trailer')return;refit();if(mode==='seek')frame(seekT);else if(mode==='trailer')frame(t);else if(frozen!==null)drawEnd(frozen)}
 let rz=0,lastW=0,lastH=0;const toolbarSlide=()=>mode==='trailer'&&innerWidth===lastW&&Math.abs(innerHeight-lastH)<120&&matchMedia('(pointer:coarse)').matches;
 addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(toolbarSlide())return;lastW=innerWidth;lastH=innerHeight;guarded(relayout)},140)});
-E.rp.addEventListener('click',()=>guarded(startTrailer));
+/* (only from the end screen: while the film still fades into it, a key meant for "Skip" started the film again) */
+E.rp.addEventListener('click',()=>{if(mode==='end')guarded(startTrailer)});
 E.skip.addEventListener('click',()=>guarded(startSkip));
 /* ---------- boot ---------- */
 {const spelled=[...PAGE[lang].sub.matchAll(/\[\[(.+?)\]\]/g)].map(m=>m[1]).reduce((a,w)=>a+(a&&!/^[.,!?]$/.test(w)?' ':'')+w,''),line=LINE.join(' ');if(spelled!==line)console.error(`Merge (${lang}): the survivors spell "${spelled}", the line is "${line}"`)}

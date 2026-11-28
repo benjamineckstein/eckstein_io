@@ -6,7 +6,8 @@ import { execSync } from 'node:child_process'
  * drifts between languages.
  */
 
-export const SITE_URL = 'https://eckstein.io'
+/** the host the site is served at (public/CNAME); the apex redirects to it, and an address that redirects is no canonical one */
+export const SITE_URL = 'https://www.eckstein.io'
 export const REPO_URL = 'https://github.com/benjamineckstein/eckstein_io'
 export const CONTACT_EMAIL = 'benjamin@eckstein.io'
 export const CODEWITHAGENTS_URL = 'https://www.codewithagents.de/'
@@ -43,7 +44,7 @@ export const PERSON_JSON_LD = {
   familyName: 'Eckstein',
   jobTitle: 'Agentic Engineer',
   email: `mailto:${CONTACT_EMAIL}`,
-  url: 'https://eckstein.io/',
+  url: `${SITE_URL}/`,
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Kleinmachnow',

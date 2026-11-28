@@ -4,9 +4,12 @@ Personal site of Benjamin Eckstein, freelance agentic engineer near Berlin: a 46
 over a real HTML end screen that holds three links. German at `/`, English at `/en/`, plus
 Impressum and Datenschutz. Built with Astro, static output, deployed to GitHub Pages.
 
-The film plays on every visit. Any tap, click, scroll or key press skips to the end screen, and
-a button there plays it again. Reduced motion and `?end=1` go straight to the end screen (the
-DE / EN switch and the legal pages' back links use `?end=1`, so they never replay the film).
+The film plays on every visit. Any tap, click, scroll or key press skips to the end screen (the
+Tab key does not: it reaches the "Skip" button, which comes two seconds in by the clock on the
+wall), and a button there plays it again. Reduced motion, `?end=1` and coming back with the
+browser's Back button go straight to the end screen (the DE / EN switch and the legal pages'
+back links use `?end=1`, so they never replay the film; a visitor who came to a legal page from
+the English page goes back to the English one).
 Without JavaScript the end screen is all there is. It is rendered from `src/lib/copy.ts`; the
 film is a canvas drawn over it that reads its copy and positions from the page itself.
 

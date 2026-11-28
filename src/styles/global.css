@@ -113,6 +113,10 @@ a {
 }
 
 .legal .back {
+  /* (a finger's size: the margin takes back what the padding adds) */
+  display: inline-block;
+  padding: 13px 0;
+  margin: -13px 0;
   color: var(--mu);
   text-decoration: none;
 }
@@ -131,7 +135,14 @@ a {
   color: var(--dim);
 }
 
+/* The footer's links wrap onto a second line on a phone: each is as high as its line, 24 px, so that no link's
+   reach lies across the line above it. */
+.footer-links {
+  line-height: 1.9;
+}
+
 .site-footer a {
+  display: inline-block;
   color: inherit;
 }
 

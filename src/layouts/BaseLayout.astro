@@ -49,7 +49,8 @@ const RUN_SNIPPET =
     {film && <script is:inline set:html={RUN_SNIPPET}></script>}
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {/* (a page that is not to be indexed, the 404, has no address to call its own: "/404/" answered 404) */}
+    {!noindex && <link rel="canonical" href={canonical} />}
     {
       withAlternates && (
         <>
@@ -84,7 +85,7 @@ const RUN_SNIPPET =
     <meta property="og:type" content="website" />
     <meta property="og:title" content={ogTitle} />
     <meta property="og:description" content={ogDescription} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={new URL('/og-image.png', SITE_URL).toString()} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
 
 export default defineConfig({
-  site: 'https://eckstein.io',
+  site: 'https://www.eckstein.io',
   trailingSlash: 'always',
   output: 'static',
   build: {
