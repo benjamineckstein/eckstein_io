@@ -28,6 +28,9 @@ const {
 } = Astro.props
 
 const canonical = new URL(path, SITE_URL).toString()
+// the end screen as a picture, in the page's language (scripts/gen-og.mjs renders both): a link to /en/ pasted
+// into a chat showed the German one
+const preview = new URL(lang === 'en' ? '/og-image-en.png' : '/og-image.png', SITE_URL).toString()
 const dePath = '/'
 const enPath = '/en/'
 const RUN_SNIPPET =
@@ -86,7 +89,7 @@ const RUN_SNIPPET =
     <meta property="og:title" content={ogTitle} />
     <meta property="og:description" content={ogDescription} />
     {!noindex && <meta property="og:url" content={canonical} />}
-    <meta property="og:image" content={new URL('/og-image.png', SITE_URL).toString()} />
+    <meta property="og:image" content={preview} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogTitle} />
@@ -94,7 +97,7 @@ const RUN_SNIPPET =
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={ogTitle} />
     <meta name="twitter:description" content={ogDescription} />
-    <meta name="twitter:image" content={new URL('/og-image.png', SITE_URL).toString()} />
+    <meta name="twitter:image" content={preview} />
 
     <meta name="theme-color" content="#08090d" />
 

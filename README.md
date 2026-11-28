@@ -58,7 +58,7 @@ pnpm install
 pnpm dev                    # local dev server
 pnpm build                  # static build into dist/
 pnpm bundle-gate            # after a build: page weight against the budget
-node scripts/gen-og.mjs     # after a build: regenerate public/og-image.png
+node scripts/gen-og.mjs     # after a build: regenerate public/og-image.png and og-image-en.png ("en" or "de" for one)
 bash scripts/linkcheck.sh   # after a build: curl every external link
 ```
 
@@ -67,9 +67,11 @@ one inline script. `pnpm dev` and `FILM_DEV=1 pnpm build` switch on the review h
 (`?t=<seconds>` seeks, `?perf=1`, `window.__m`). The plain build that CI runs still ships their
 code, inert behind `const DEV=false`. The build fails if the joined script does not parse.
 
-`scripts/gen-og.mjs` is a one-off generator, not part of the build; the PNG is committed. It
-serves `dist/` locally and screenshots the German end screen at 1200x630 as a reduced-motion
-visitor sees it, in headless Chrome (macOS default path) over DevTools, with Node 22 or newer.
+`scripts/gen-og.mjs` is a one-off generator, not part of the build; the PNGs are committed, one
+per language (`og-image.png`, `og-image-en.png`: each page names the end screen in its own
+language as its preview). It serves `dist/` locally and screenshots the end screen at 1200x630
+as a reduced-motion visitor sees it, in headless Chrome (macOS default path; `CHROME` names
+another browser, `CHROME_ARGS` what it needs) over DevTools, with Node 22 or newer.
 The viewport is set through DevTools, not `--window-size`: in headless Chrome a 1200x630
 window gives a 1200x543 page, and the film lays itself out for the page it measures.
 

@@ -12,7 +12,15 @@ const OG_WIDTH = 1200
 const OG_HEIGHT = 630
 const READY_TIMEOUT_MS = 15_000
 const POLL_MS = 100
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+// CHROME names another browser (a Linux machine's Chromium), CHROME_ARGS what it needs there ("--no-sandbox")
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME_ARGS = (process.env.CHROME_ARGS ?? '').split(' ').filter(Boolean)
+// one preview image per language: a link to /en/ pasted into a chat showed the German end screen.
+// "node scripts/gen-og.mjs en" renders one of them only.
+const IMAGES = [
+  { lang: 'de', path: '/', file: 'public/og-image.png' },
+  { lang: 'en', path: '/en/', file: 'public/og-image-en.png' },
+].filter((image) => process.argv.length < 3 || process.argv.slice(2).includes(image.lang))
 const END_SCREEN_SHOWN =
   "document.getElementById('end') !== null && getComputedStyle(document.getElementById('end')).visibility === 'visible'"
 
@@ -31,7 +39,6 @@ const MIME_TYPES = {
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
-const target = join(root, 'public/og-image.png')
 const unanswered = []
 
 async function serveFromDist(req, res) {
@@ -86,6 +93,7 @@ async function launchChrome(profile) {
       '--hide-scrollbars',
       '--force-prefers-reduced-motion',
       '--remote-debugging-port=0',
+      ...CHROME_ARGS,
       'about:blank',
     ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
@@ -111,7 +119,7 @@ async function waitFor(condition, what) {
   throw new Error(`timed out waiting for ${what}`)
 }
 
-async function captureEndScreen(origin, devtoolsUrl) {
+async function captureEndScreen(origin, devtoolsUrl, path) {
   const browser = connectToDevtools(devtoolsUrl)
   const pageErrors = []
   browser.eventListeners.push(({ method, params }) => {
@@ -135,7 +143,7 @@ async function captureEndScreen(origin, devtoolsUrl) {
     deviceScaleFactor: 1,
     mobile: false,
   })
-  await page('Page.navigate', { url: `${origin}/` })
+  await page('Page.navigate', { url: `${origin}${path}` })
   await waitFor(() => evaluate(END_SCREEN_SHOWN), 'the end screen to show')
 
   const [width, height] = await evaluate('[innerWidth, innerHeight]')
@@ -161,14 +169,17 @@ try {
   const launched = await launchChrome(profile)
   chrome = launched.chrome
   const origin = `http://127.0.0.1:${server.address().port}`
-  const { png, pageErrors } = await captureEndScreen(origin, launched.devtoolsUrl)
-  if (unanswered.length > 0) {
-    throw new Error(`the page asked for files dist/ does not serve: ${unanswered.join(', ')}`)
+  for (const image of IMAGES) {
+    const { png, pageErrors } = await captureEndScreen(origin, launched.devtoolsUrl, image.path)
+    if (unanswered.length > 0) {
+      throw new Error(`the page asked for files dist/ does not serve: ${unanswered.join(', ')}`)
+    }
+    if (pageErrors.length > 0) {
+      throw new Error(`the page logged errors: ${pageErrors.join(' | ')}`)
+    }
+    writeFileSync(join(root, image.file), png)
+    console.log(`written: ${image.file}`)
   }
-  if (pageErrors.length > 0) {
-    throw new Error(`the page logged errors: ${pageErrors.join(' | ')}`)
-  }
-  writeFileSync(target, png)
 } finally {
   if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
     chrome.kill()
@@ -178,4 +189,3 @@ try {
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
 }
 
-console.log(`written: ${target}`)

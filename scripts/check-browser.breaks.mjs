@@ -92,6 +92,7 @@ const runs = [
     breaks: [
       { what: 'a canonical address at the host that redirects', apply: (site) => edit(site, '/', (text) => text.replace('rel="canonical" href="https://www.', 'rel="canonical" href="https://')), expect: /index\.html: the canonical address is https:\/\/eckstein\.io\// },
       { what: 'a sitemap line in robots.txt at the other host', apply: (site) => edit(site, '/robots.txt', (text) => text.replace('https://www.eckstein.io/', 'https://eckstein.io/')), expect: /robots\.txt: https:\/\/eckstein\.io\/sitemap-index\.xml is not at/ },
+      { what: 'an English page that shows the German end screen as its picture', apply: (site) => edit(site, '/en/', (text) => text.replaceAll('/og-image-en.png', '/og-image.png')), expect: /en\/index\.html: the preview image is https:\/\/www\.eckstein\.io\/og-image\.png, the end screen in its language is og-image-en\.png/ },
       { what: 'a vCard with plain line ends', apply: (site) => edit(site, '/benjamin.vcf', (text) => text.replace(/\r\n/g, '\n')), expect: /benjamin\.vcf: its lines do not end with CR LF/ },
     ],
   },

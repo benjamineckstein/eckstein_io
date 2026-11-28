@@ -378,6 +378,20 @@ await check('host', async (lines) => {
     for (const [, address] of html.matchAll(/(?:hreflang="[^"]*" href|property="og:(?:url|image)" content)="([^"]*)"/g)) if (!address.startsWith(own)) lines.push(`${file}: ${address} is not at ${host}`)
   }
   if (/<link rel="canonical"/.test(text('404.html'))) lines.push('404.html gives a canonical address')
+  // the preview image a page names: there, in the page's language, at the size the page says (a PNG's header)
+  for (const [file, image] of [['index.html', 'og-image.png'], ['en/index.html', 'og-image-en.png']]) {
+    const html = text(file)
+    const named = html.match(/property="og:image" content="([^"]*)"/)?.[1]
+    const says = ['width', 'height'].map((side) => Number(html.match(new RegExp(`property="og:image:${side}" content="(\\d+)"`))?.[1]))
+    if (named !== own + image) lines.push(`${file}: the preview image is ${named}, the end screen in its language is ${image}`)
+    else if (!existsSync(join(dist, image))) lines.push(`${file}: the preview image ${image} is not in the build`)
+    else {
+      const png = readFileSync(join(dist, image))
+      const size = [png.readUInt32BE(16), png.readUInt32BE(20)]
+      if (size[0] !== says[0] || size[1] !== says[1]) lines.push(`${file}: the preview image is ${size.join(' by ')} px, the page says ${says.join(' by ')}`)
+    }
+    if (html.match(/name="twitter:image" content="([^"]*)"/)?.[1] !== named) lines.push(`${file}: twitter:image and og:image name two images`)
+  }
   for (const [, address] of text('sitemap-0.xml').matchAll(/<loc>([^<]*)<\/loc>/g)) if (!address.startsWith(own)) lines.push(`the sitemap lists ${address}, not at ${host}`)
   // every other absolute address of the site's own name, in the files a machine reads
   for (const file of ['robots.txt', 'llms.txt', 'benjamin.json', 'benjamin.vcf', 'sitemap-index.xml']) {
@@ -386,7 +400,7 @@ await check('host', async (lines) => {
   // RFC 6350: a vCard's lines end with CR LF
   const card = text('benjamin.vcf')
   if (/[^\r]\n/.test(card) || !card.includes('\r\n')) lines.push('benjamin.vcf: its lines do not end with CR LF')
-  return `every address the site gives of itself is at ${host}; the vCard's lines end as its format asks`
+  return `every address the site gives of itself is at ${host}; each language's preview image is there at the size its page says; the vCard's lines end as its format asks`
 })
 
 await browser.close()
