@@ -140,3 +140,27 @@ a {
 .footer-microcopy {
   margin-top: 4px;
 }
+
+/*
+ * Paper is white and a browser prints no grounds: the site's light type on its dark ground came out pale on
+ * white (the legal pages) or on a sheet of solid black (the film's canvas; see end.css). Every page prints in
+ * dark ink.
+ */
+@media print {
+  :root {
+    --ink: #fff;
+    --fg: #111;
+    --mu: #3a3c44;
+    --dim: #55575f;
+    color-scheme: light;
+  }
+
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+}

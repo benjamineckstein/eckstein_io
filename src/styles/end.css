@@ -313,3 +313,87 @@
     transition: none;
   }
 }
+
+/*
+ * Paper. A browser prints the film's canvas as it stands (a sheet of solid black) and none of the page's
+ * grounds, and whoever printed while the film ran got the frame it happened to show. On paper the site is its
+ * card: white, dark ink (the colours for paper are in global.css, for the legal pages too), the end screen
+ * whatever the film is doing, nothing to click. The selectors carry the
+ * end screen's id so that they outrank the screen's rules wherever those stand in the built sheet; !important
+ * where the film writes styles on an element itself while it runs.
+ */
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #cv,
+  #tl,
+  #skip,
+  #rp,
+  #end .st,
+  #end .ft {
+    display: none !important;
+  }
+
+  #end {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+
+  #end .x {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+
+  #end .who {
+    font-size: 12pt;
+  }
+
+  #end .cp {
+    margin: 5cm 0 1.6cm;
+  }
+
+  #end .cp .a {
+    font-size: 15pt !important;
+    white-space: normal;
+  }
+
+  #end .cp .b {
+    font-size: 44pt !important;
+    white-space: normal;
+    margin-left: 0;
+  }
+
+  #end .ln {
+    display: grid;
+    gap: 0.55cm;
+    margin: 0;
+  }
+
+  #end .ln a {
+    font-size: 13pt;
+    padding: 0;
+    background: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  #end .ln .h {
+    font-size: 9pt;
+  }
+
+  /* where the sheet came from */
+  #end::after {
+    content: 'www.eckstein.io';
+    display: block;
+    margin-top: 2cm;
+    font: 400 9pt/1.4 var(--mono);
+    color: var(--dim);
+  }
+}
