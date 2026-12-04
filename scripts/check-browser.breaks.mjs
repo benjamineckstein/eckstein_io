@@ -50,7 +50,11 @@ const runs = [
   },
   {
     group: 'keys',
-    breaks: [{ what: 'links that show nothing with the focus on them', apply: (site) => head(site, '/impressum/', '<style>:focus-visible { outline: none !important; }</style>'), expect: /\/impressum\/ at \d+ px: .* shows no ring/ }],
+    breaks: [
+      { what: 'links that show nothing with the focus on them', apply: (site) => head(site, '/impressum/', '<style>:focus-visible { outline: none !important; }</style>'), expect: /\/impressum\/ at \d+ px: .* shows no ring/ },
+      { what: 'a link that takes the focus above the window, where no scrolling reaches it', apply: (site) => foot(site, '/datenschutz/', '<a href="/" style="position:fixed;top:-80px;left:1rem">draußen</a>'), expect: /\/datenschutz\/ at \d+ px: a "draußen" takes the focus outside the window/ },
+      { what: 'a link that stops three pixels short of the window', apply: (site) => foot(site, '/impressum/', '<a href="/" style="position:fixed;top:-3px;left:1rem;line-height:1">knapp</a>'), expect: /\/impressum\/ at \d+ px: a "knapp" takes the focus outside the window/ },
+    ],
   },
   {
     group: 'film',

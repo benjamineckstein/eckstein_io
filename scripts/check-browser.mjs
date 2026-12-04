@@ -158,7 +158,10 @@ await check('keys', async (lines) => {
         if (!el || el === document.body) return null
         const box = el.getBoundingClientRect()
         const style = getComputedStyle(el)
-        return { name: `${el.tagName.toLowerCase()} "${(el.textContent || '').trim().slice(0, 24)}"`, inside: box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth, ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 }
+        // (Within a pixel: the browser scrolls a stop into view flush with the window's edge, by whole pixels, and
+        // the stop stands on a fraction of one. With the fonts of GitHub's runner the footer's links ended 0.08 px
+        // below the edge of a window 800 px high, and that was three findings.)
+        return { name: `${el.tagName.toLowerCase()} "${(el.textContent || '').trim().slice(0, 24)}"`, inside: box.top >= -1 && box.bottom <= innerHeight + 1 && box.left >= -1 && box.right <= innerWidth + 1, ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 }
       })
       if (!at || at.name === first) break
       first ??= at.name
